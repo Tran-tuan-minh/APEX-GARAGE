@@ -1,0 +1,1221 @@
+/* Apex Garage cockpit dashboard layout */
+:root{
+  --bg:#0b0e14; --panel:#131a26; --panel-2:#1a2332; --border:#2d3548;
+  --text:#e2e8f0; --muted:#94a3b8; --accent:#f5a623; --vehicle-accent:#f5a623;
+  --supra:#f5a623; --ev:#22d3ee; --f1:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow-x:hidden;overflow-x:clip}/* clip: 3D POV tilt must never widen the page (no sticky used) */
+body{
+  font-family:"Segoe UI",system-ui,sans-serif;
+  background-color:var(--bg); color:var(--text);
+  background-image:linear-gradient(rgba(5,9,18,.62),rgba(5,9,18,.74)),url("assets/tokyo.jpg");
+  background-position:center center; background-size:cover; background-repeat:no-repeat; background-attachment:fixed;
+  display:flex; flex-direction:column; min-height:100vh;
+  --lean: 0deg; --pitch: 0deg; --tremor: 0px; --speedfx: 0; /* in-car feel, driven by telemetry.js */
+}
+@keyframes cockpit-tremor{
+  0%{transform:translate(0,0)} 25%{transform:translate(var(--tremor),calc(var(--tremor) * -0.6))}
+  50%{transform:translate(calc(var(--tremor) * -0.7), var(--tremor))}
+  75%{transform:translate(calc(var(--tremor) * .5), calc(var(--tremor) * .4))} 100%{transform:translate(0,0)}
+}
+body.engine-on main{animation:cockpit-tremor .09s linear infinite}
+#cockpit-stage{
+  position:relative; height:180px; margin:14px 16px 0; border-radius:16px; overflow:hidden;
+  background:#0f172a center/cover no-repeat; border:1px solid var(--border);
+  transform:perspective(1200px) rotateX(var(--pitch)) rotateY(var(--lean)); /* 1200px: projection stays inside viewport at max lean */
+  transition:transform .12s linear;
+}
+#cockpit-stage::before{
+  content:""; position:absolute; inset:auto 0 0 0; height:55%; pointer-events:none;
+  background:linear-gradient(transparent, rgba(5,8,15,.92));
+}
+#cockpit-stage::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  box-shadow:inset 0 0 calc(40px + var(--speedfx) * 90px) rgba(0,0,0,calc(.25 + var(--speedfx) * .45));
+}
+#cockpit-stage .pov-tag{
+  position:absolute; left:12px; bottom:10px; z-index:1;
+  font-size:.72rem; font-weight:800; letter-spacing:.14em; color:#f8fafc;
+  background:rgba(10,14,22,.55); padding:5px 10px; border-radius:999px;
+}
+button{font:inherit;cursor:pointer}
+header{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  padding:14px 20px; background:#0f1419; border-bottom:1px solid var(--border);
+}
+header h1{font-size:1.4rem;letter-spacing:.06em}
+.car-selector{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.car-selector button{
+  border:1px solid var(--car-accent,var(--border)); background:var(--panel-2); color:var(--car-accent,var(--text));
+  padding:8px 14px; border-radius:999px;
+}
+.car-selector button[data-car="supra"]{--car-accent:var(--supra)}
+.car-selector button[data-car="ev"]{--car-accent:var(--ev)}
+.car-selector button[data-car="f1"]{--car-accent:var(--f1)}
+.car-selector button.active{background:var(--car-accent,var(--accent));color:#111;border-color:transparent;font-weight:700}
+#ignition{
+  border:1px solid var(--border); background:var(--panel-2); color:var(--text);
+  padding:10px 18px; border-radius:999px; font-weight:700;
+}
+#ignition.on{background:#ef4444;color:#fff;border-color:transparent}
+.drive-mode-switcher{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--border);border-radius:999px;background:rgba(10,15,25,.85)}
+.drive-mode-switcher button{padding:7px 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);font-size:.78rem;font-weight:800;white-space:nowrap}
+.drive-mode-switcher button[aria-pressed="true"]{background:var(--accent);color:#111}
+.drive-mode-switcher button:disabled{opacity:.42;cursor:not-allowed}
+@media (min-width:1300px){header{position:relative}#drive-mode-switcher{position:absolute;top:62px;right:20px;z-index:2}}
+#help-button{
+  border:1px solid var(--accent);background:var(--panel-2);color:var(--text);
+  padding:10px 14px;border-radius:999px;font-weight:800;letter-spacing:.04em;
+}
+#help-button:hover{background:var(--accent);color:#111}
+#help-dialog{
+  width:min(560px,calc(100vw - 32px));max-height:85vh;margin:auto;padding:18px;
+  border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text);
+  box-shadow:0 24px 80px rgba(0,0,0,.55);pointer-events:auto;
+}
+#help-dialog::backdrop{background:rgba(3,7,14,.72);backdrop-filter:blur(3px)}
+.help-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.help-dialog-header h2{color:var(--text);font-size:1.05rem;letter-spacing:.05em}
+#close-help{padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);color:var(--text)}
+#help-content{
+  display:grid;gap:12px;max-height:calc(85vh - 90px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+#help-content::-webkit-scrollbar{width:8px}
+#help-content::-webkit-scrollbar-thumb{background:var(--border);border:2px solid var(--panel);border-radius:8px}
+#help-content .drive-help{grid-column:auto}
+#help-content .drive-help strong{color:var(--accent)}
+#help-dialog .keyboard-pad{display:grid;grid-template-columns:1fr;gap:8px}
+.help-note{color:var(--muted);font-size:.88rem;line-height:1.55}
+#touch-controls{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+  width:min(1180px,100%);margin:0 auto;padding:10px 16px 0;
+}
+/* Analog cockpit: draggable steering wheel + pedals (real-time params) */
+#cockpit-controls{
+  display:grid;grid-template-columns:auto 1fr;gap:8px 20px;align-items:stretch;
+  width:min(1180px,100%);margin:0 auto;padding:10px 16px 0;
+}
+#cockpit-controls .sim-status-row{grid-column:1/-1}
+.wheel-wrap{display:grid;justify-items:center;gap:4px;align-content:start}
+#steering-wheel{
+  position:relative;width:150px;height:150px;border-radius:50%;flex:none;
+  border:10px solid #1e293b;outline:3px solid var(--accent);outline-offset:-3px;
+  background:radial-gradient(circle,#334155 0 30%,transparent 31%);
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+}
+#steering-wheel:active{cursor:grabbing}
+.wheel-spoke{position:absolute;background:#475569;border-radius:4px}
+.wheel-spoke-h{left:6%;right:6%;top:50%;height:10px;transform:translateY(-50%)}
+.wheel-spoke-v{left:50%;top:50%;bottom:8%;width:10px;transform:translateX(-50%)}
+.wheel-hub{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:var(--panel-2);border:2px solid var(--accent);transform:translate(-50%,-50%)}
+.wheel-marker{position:absolute;left:50%;top:3px;width:8px;height:16px;border-radius:4px;background:var(--accent);transform:translateX(-50%)}
+.pedals{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.pedal-box{display:grid;justify-items:center;gap:4px}
+.pedal-track{position:relative;width:64px;height:132px;border-radius:14px;background:#0f172a;border:1px solid var(--border);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.pedal-track:active{cursor:grabbing}
+.pedal-fill{position:absolute;left:0;right:0;bottom:0;height:0%;pointer-events:none;opacity:.85}
+.pedal-throttle .pedal-fill{background:linear-gradient(transparent,var(--accent))}
+.pedal-brake .pedal-fill{background:linear-gradient(transparent,#ef4444)}
+.pedal-pad{position:absolute;left:10px;right:10px;height:26px;border-radius:8px;background:#334155;border:1px solid #64748b;box-shadow:0 3px 0 #0b0e14}
+.cockpit-readout{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.cockpit-readout b{color:var(--accent);font-size:.95rem}
+@media (max-width:760px){
+  #cockpit-controls{grid-template-columns:1fr;padding:8px 12px 0}
+  #steering-wheel{width:120px;height:120px}
+  .pedal-track{height:104px}
+}
+@media (max-width:480px){
+  #steering-wheel{width:104px;height:104px}
+}
+.drive-help{
+  grid-column:1/-1;display:flex;flex-direction:column;gap:3px;
+  padding:8px 12px;border:1px solid var(--border);border-radius:10px;
+  background:rgba(19,26,38,.92);color:var(--muted);font-size:.82rem;
+}
+.keyboard-pad{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border:1px solid var(--border);border-radius:10px;
+  background:var(--panel);color:var(--text);cursor:pointer;user-select:none;
+}
+.keyboard-pad:focus{outline:3px solid var(--accent);outline-offset:2px}
+.keyboard-pad kbd{padding:3px 7px;border:1px solid var(--border);border-radius:5px;background:var(--panel-2);font:600 .8rem ui-monospace,monospace}
+#simulation-status{color:var(--accent);font-weight:800;letter-spacing:.04em}
+#simulation-status.paused{color:var(--muted)}
+#touch-controls button{
+  min-width:0;padding:11px 8px;border-radius:10px;
+  border:1px solid var(--border);background:var(--panel-2);color:var(--text);
+  font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;
+}
+#touch-ga{background:var(--accent)!important;color:#111!important;border-color:transparent!important}
+#touch-phan{border-color:#ef4444!important}
+main{
+  flex:1; width:min(1180px,100%); margin:0 auto; padding:16px;
+  display:grid; gap:14px;
+  grid-template-columns:1.2fr .8fr;
+  grid-template-areas:"carphoto carphoto" "rpm speed" "rpm leds" "phom tires" "gforce telemetry" "gallery gallery";
+}
+section{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px}
+section h2{font-size:.95rem;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em}
+#rpm-area{grid-area:rpm;text-align:center}
+#rpm-gauge{width:min(320px,80vw);height:auto;display:block;margin:0 auto}
+#rpm-gauge .rpm-track,#rpm-gauge .rpm-arc{fill:none;stroke-width:11;stroke-dasharray:327}
+#rpm-gauge .rpm-track{stroke:#263244}
+#rpm-gauge .rpm-arc{stroke:var(--accent);stroke-linecap:round;stroke-dashoffset:327;transition:stroke-dashoffset .08s linear}
+#rpm-gauge .rpm-gauge-label{fill:#cbd5e1;font-size:7px;font-weight:800;font-variant-numeric:tabular-nums}
+body:not(.engine-on) #rpm-gauge .rpm-arc,body:not(.engine-on) #rpm-gauge .rpm-needle{opacity:.3;filter:none}
+#rpm-value{font-size:1.5rem;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
+#leds{grid-area:leds}
+#led-row{display:flex;gap:5px;flex-wrap:wrap;min-height:16px}
+.led{width:18px;height:18px;border-radius:50%;background:#334155;opacity:.35;transition:background .1s,opacity .1s,box-shadow .1s}
+#exhaust-lamp[hidden]{display:none}
+body.startup-sequence #rpm-area,body.startup-sequence #leds,body.startup-sequence #speedo,
+body.startup-sequence #phom-dieu,body.startup-sequence #gforce,body.startup-sequence #tires,
+body.startup-sequence #telemetry{animation:dashboardBoot .72s ease-out both}
+body.startup-sequence #leds{animation-delay:.1s}
+body.startup-sequence #speedo{animation-delay:.2s}
+body.startup-sequence #phom-dieu{animation-delay:.3s}
+body.startup-sequence #gforce{animation-delay:.4s}
+body.startup-sequence #tires{animation-delay:.5s}
+body.startup-sequence #telemetry{animation-delay:.6s}
+@keyframes dashboardBoot{
+  0%{filter:brightness(.4);box-shadow:none}
+  45%{filter:brightness(1.7);box-shadow:0 0 20px var(--accent)}
+  100%{filter:brightness(1);box-shadow:0 0 0 transparent}
+}
+@media(prefers-reduced-motion:reduce){body.startup-sequence #rpm-area,body.startup-sequence #leds,body.startup-sequence #speedo,body.startup-sequence #phom-dieu,body.startup-sequence #gforce,body.startup-sequence #tires,body.startup-sequence #telemetry{animation:none}}
+.live-tag{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:999px;background:rgba(34,197,94,.14);color:#4ade80;font-size:.62rem;letter-spacing:.08em;vertical-align:2px}
+.panel-hint{margin-top:8px;color:var(--muted);font-size:.76rem}
+#speedo{grid-area:speed;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#speed-value{font-size:3.5rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#speed-unit{color:var(--muted)}
+#gear-label{color:var(--muted);margin-left:12px}
+#gear-value{font-size:1.6rem;font-weight:800}
+#phom-dieu{grid-area:phom}
+#tires{grid-area:tires}
+#gforce{grid-area:gforce}
+#telemetry{grid-area:telemetry}
+#car-photo-panel{grid-area:carphoto;padding:0;overflow:hidden;background:linear-gradient(135deg,#1a2332,#0f172a)}
+#jdm-gallery{grid-area:gallery}
+.car-photo-figure{position:relative;margin:0}
+#car-photo{width:100%;height:330px;object-fit:cover;display:block;background:#1e293b}
+#car-photo-caption{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 12px;color:#f8fafc;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gallery-grid figure{border-radius:10px;overflow:hidden;background:#0f172a;border:1px solid var(--border)}
+.gallery-grid img{width:100%;height:150px;object-fit:cover;display:block;background:#1e293b}
+.gallery-grid figcaption{padding:8px 10px;font-size:.85rem;color:var(--muted)}
+#tire-temps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tire-badge{padding:10px;border-radius:10px;color:#0b0e14;font-weight:800;text-align:center;background:#3b82f6;transition:background .35s,box-shadow .35s}
+.coolant-readout{margin-top:8px;padding:6px 10px;border-radius:8px;color:#0b0e14;font-size:13px;font-weight:800;text-align:center;transition:background .35s}
+.drs-light{display:inline-block;padding:8px 14px;border-radius:8px;background:#334155;color:#cbd5e1;font-weight:800}
+.drs-light.open{background:#22c55e;color:#052e16}
+.aux-label{font-size:.9rem;color:var(--muted)}
+.aux-value{font-variant-numeric:tabular-nums;margin-top:8px;font-size:1.15rem;font-weight:700}
+#phom-dash{text-align:center}
+.aux-gauge{display:block;width:min(220px,100%);height:auto;margin:2px auto -16px;overflow:visible}
+.aux-gauge-track,.aux-gauge-arc{fill:none;stroke-width:11;stroke-dasharray:398}
+.aux-gauge-track{stroke:#263244}
+.aux-gauge-arc{stroke:var(--accent);stroke-linecap:round;stroke-dashoffset:398;transition:stroke-dashoffset .08s linear}
+.aux-tick{stroke:#94a3b8;stroke-width:2}
+.aux-needle{stroke:#f8fafc;stroke-width:3;stroke-linecap:round}
+.aux-hub{fill:var(--accent);stroke:#f8fafc;stroke-width:2}
+.aux-gauge-bound{fill:var(--muted);font-size:10px;text-anchor:middle}
+.aux-source{margin-top:5px;color:var(--muted);font-size:.76rem}
+.drs-visual{display:block;width:min(260px,100%);height:105px;margin:8px auto}
+.drs-wing{fill:#334155;stroke:#64748b;stroke-width:2}
+.drs-flap{fill:var(--accent);stroke:#f8fafc;stroke-width:2;transform-box:fill-box;transform-origin:0% 50%;transition:transform .35s ease}
+.drs-hinge{fill:none;stroke:#94a3b8;stroke-width:4}
+#gforce-meter{position:relative;width:170px;height:170px;margin:0 auto 12px;border:2px solid var(--border);border-radius:50%;background:radial-gradient(circle,#162032 0 60%,#0f172a 61%);overflow:hidden}
+.g-cross{position:absolute;inset:0}
+.g-cross:before,.g-cross:after{content:"";position:absolute;background:#2d3548}
+.g-cross:before{left:50%;top:10px;bottom:10px;width:1px}
+.g-cross:after{top:50%;left:10px;right:10px;height:1px}
+.g-dot{position:absolute;left:50%;top:50%;width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);transform:translate(-50%,-50%);transition:left .08s linear,top .08s linear}
+.g-axis{position:absolute;color:#64748b;font-size:.62rem;font-weight:700;letter-spacing:.08em}
+.g-axis-x{right:10px;top:calc(50% + 5px)}
+.g-axis-y{left:50%;top:8px;transform:translateX(-50%)}
+.g-readout{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.g-readout b{color:var(--text);font-size:1rem}
+.g-source{flex-basis:100%;font-size:.76rem}
+.telemetry-legend{display:flex;gap:16px;margin:0 0 8px;color:var(--muted);font-size:.78rem}
+.telemetry-legend span{display:flex;align-items:center;gap:6px}
+.telemetry-legend i{width:10px;height:10px;border-radius:50%}
+.legend-speed{background:#f5a623}
+.legend-rpm{background:#4ecdc4}
+#telemetry-canvas{width:100%;height:160px;display:block;background:#0f172a;border-radius:10px}
+.legend-run-a{background:#f5a623}
+.legend-run-b{background:#38bdf8}
+.rec-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.rec-btn,.export-btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:#1e293b;color:var(--text);font-weight:700;cursor:pointer}
+.rec-btn.recording{background:#7f1d1d;border-color:#ef4444;color:#fecaca}
+.export-btn:disabled{opacity:.45;cursor:not-allowed}
+.time-delta{font-variant-numeric:tabular-nums;color:var(--muted)}
+.time-delta-value{font-weight:800;color:var(--text)}
+.time-delta-value.faster{color:#22c55e}
+.time-delta-value.slower{color:#ef4444}
+.exhaust-lamp{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:#1e293b;color:#64748b;font-size:.7rem;font-weight:800;letter-spacing:.08em}
+.exhaust-lamp .lamp-dot{width:9px;height:9px;border-radius:50%;background:#334155;transition:background .1s,box-shadow .1s}
+.exhaust-lamp.on{color:#fed7aa;border-color:#FF5500}
+.exhaust-lamp.on .lamp-dot{background:#FF5500;box-shadow:0 0 10px #FF5500,0 0 20px #ea580c}
+.exhaust-lamp.on.purple{color:#a5f3fc;border-color:#00E5FF}
+.exhaust-lamp.on.purple .lamp-dot{background:#00E5FF;box-shadow:0 0 10px #00E5FF,0 0 20px #0891b2}
+.car-photo-figure{position:relative}
+.car-photo-figure.backfire-flash::after{content:"✦";position:absolute;right:12%;bottom:8%;font-size:2rem;color:#fb923c;text-shadow:0 0 14px #f97316,0 0 30px #ea580c;animation:backfireSpark .35s ease-out forwards;pointer-events:none}
+@keyframes backfireSpark{0%{opacity:1;transform:scale(.6) rotate(0deg)}100%{opacity:0;transform:scale(1.6) rotate(40deg) translate(10px,-14px)}}
+#tuning-toggle{border:1px solid var(--accent);background:var(--panel-2);color:var(--text);padding:10px 14px;border-radius:999px;font-weight:800;letter-spacing:.04em}
+#tuning-toggle:hover{background:var(--accent);color:#111}
+#tuning-dialog{position:fixed;z-index:1000;width:min(380px,calc(100vw - 24px));max-height:85vh;margin:auto 12px auto auto;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.55);pointer-events:auto}
+#tuning-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#tuning-dialog::backdrop{background:rgba(3,7,14,.72);backdrop-filter:blur(3px)}
+#tuning-dialog .help-dialog-header{flex-shrink:0}
+#close-tuning{padding:7px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);color:var(--text)}
+#tuning-content{display:grid;gap:16px;min-height:0;max-height:calc(85vh - 120px);overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+#tuning-content::-webkit-scrollbar{width:8px}
+#tuning-content::-webkit-scrollbar-thumb{background:var(--border);border:2px solid var(--panel);border-radius:8px}
+.tuning-row{display:grid;gap:6px}
+.tuning-row label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:.9rem}
+.tuning-row output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:800}
+.tuning-row small{color:var(--muted);font-size:.76rem;line-height:1.4}
+.tuning-row input[type="range"]{width:100%;accent-color:var(--accent);min-height:28px}
+#tuning-reset{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-weight:800}
+#tuning-reset:hover{border-color:var(--accent);color:var(--accent)}
+.tuning-segmented{display:flex;gap:0;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--panel-2)}
+.tuning-tire-btn{flex:1;padding:9px 12px;border:0;background:transparent;color:var(--muted);font-weight:800;font-size:.85rem}
+.tuning-tire-btn:first-child{border-right:1px solid var(--border)}
+.tuning-tire-btn[aria-pressed="true"]{background:var(--accent);color:#111}
+.tuning-tire-btn:hover{color:var(--accent)}
+.tuning-tire-btn[aria-pressed="true"]:hover{color:#111}
+#tuning-tire-label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:.9rem}
+#mute-toggle{padding:10px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#111;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+#mute-toggle[aria-pressed="true"]{background:var(--panel-2);color:var(--muted);border-color:var(--border)}
+#mute-toggle:hover{filter:brightness(1.08)}
+@media (max-width:480px){
+  #tuning-dialog{margin:auto;width:100vw;max-width:100vw;max-height:92vh;border-radius:16px 16px 0 0}
+  #tuning-content{max-height:calc(92vh - 120px)}
+}
+body[data-car="ev"]{--vehicle-accent:var(--ev)}
+body[data-car="f1"]{--vehicle-accent:var(--f1)}
+body[data-car="supra"]{--vehicle-accent:var(--supra)}
+@media (max-width:760px){
+  main{grid-template-columns:1fr;grid-template-areas:"carphoto" "rpm" "speed" "leds" "phom" "tires" "gforce" "telemetry" "gallery"}
+  #car-photo{height:220px}
+  .car-selector{margin-left:0}
+  #touch-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* --- Stage 3: REC slots + compare mode (@code-reviewer: 390px-safe, no horizontal overflow) --- */
+.slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.slot-card{border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--panel-2);min-width:0}
+.slot-card .slot-title{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.slot-card .slot-info{font-size:.92rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot-card.slot-a .slot-title{color:#FFE57A}
+.slot-card.slot-b .slot-title{color:#00E5FF}
+.telemetry-legend i.legend-run-a,.telemetry-legend i.legend-run-b{width:16px;height:0;border-radius:0;border-top:3px dashed #FFE57A;background:none}
+.telemetry-legend i.legend-run-b{border-top-style:solid;border-top-color:#00E5FF}
+#compare-btn.active{border-color:#00E5FF;color:#00E5FF}
+#clear-slots-btn:disabled,#compare-btn:disabled{opacity:.45;cursor:not-allowed}
+/* Fixed REC width: the 10.0s -> 0.0s countdown must not reflow the row (@code-reviewer: stable target, zero layout jitter) */
+#rec-run-btn{min-width:150px;font-variant-numeric:tabular-nums}
+.rec-btn .rec-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;margin-right:8px;vertical-align:middle}
+.rec-btn.recording .rec-dot{animation:recBlink 1s steps(2,start) infinite}
+@keyframes recBlink{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.rec-btn.recording .rec-dot{animation:none}}
+@media (max-width:430px){
+  .rec-controls{gap:6px}
+  .rec-controls .rec-btn,.rec-controls .export-btn{padding:8px 10px;font-size:.82rem}
+  .slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* --- Chặng 4: SimHub Full Cockpit Mode (nút FULL COCKPIT / phím F) --- */
+.full-cockpit-btn{
+  padding:10px 14px;border-radius:999px;border:1px solid var(--accent);
+  background:var(--panel-2);color:var(--accent);font-weight:800;letter-spacing:.04em;
+}
+.full-cockpit-btn:hover,.full-cockpit-btn[aria-pressed="true"]{background:var(--accent);color:#111}
+.full-cockpit-exit{display:none}
+body.full-cockpit .full-cockpit-exit{display:block;position:fixed;top:14px;right:14px;z-index:2000;font-size:1rem;padding:12px 20px}
+body.full-cockpit{overflow:hidden}
+body.full-cockpit header,body.full-cockpit #cockpit-stage,body.full-cockpit #cockpit-controls,
+body.full-cockpit #car-photo-panel,body.full-cockpit #sound-widget,body.full-cockpit #jdm-gallery{display:none}
+body.full-cockpit main{
+  width:100vw;height:100dvh;margin:0;padding:10px;
+  grid-template-columns:1.2fr .8fr;
+  grid-template-areas:"rpm speed" "rpm leds" "tires tires";
+  align-content:stretch;background:#05080f;
+}
+body.full-cockpit #rpm-area,body.full-cockpit #speedo,body.full-cockpit #leds,body.full-cockpit #tires{
+  display:flex;flex-direction:column;justify-content:center;min-height:0;
+}
+body.full-cockpit #rpm-gauge{width:min(52vh,80vw)}
+body.full-cockpit #rpm-value{font-size:clamp(1.6rem,5vh,3rem)}
+body.full-cockpit #speed-value{font-size:clamp(4rem,14vh,9rem)}
+body.full-cockpit #gear-value{font-size:clamp(2rem,7vh,4rem)}
+body.full-cockpit #led-row{flex-wrap:nowrap;gap:8px}
+body.full-cockpit .led{width:clamp(14px,2.6vw,26px);height:clamp(14px,2.6vw,26px);flex:none}
+body.full-cockpit .tire-badge{font-size:clamp(1rem,3vh,1.5rem);padding:14px}
+@media (max-width:760px){
+  body.full-cockpit main{grid-template-columns:1fr;grid-template-areas:"rpm" "speed" "leds" "tires"}
+  body.full-cockpit #rpm-gauge{width:min(38vh,86vw)}
+}
+
+/* Widescreen dashboard */
+header{gap:8px 12px;padding:8px 16px}
+header h1{font-size:1.25rem}
+main{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  width:min(95%,1600px);
+  margin:0 auto;
+  padding:10px 0 16px;
+}
+#instrument-grid{
+  order:-1;
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.3fr) minmax(0,1fr);
+  grid-template-rows:minmax(280px,1.05fr) minmax(260px,1.1fr) minmax(120px,.55fr) minmax(190px,auto);
+  grid-template-areas:"phom leds gforce" "tires rpm telemetry" "tires speed telemetry" "trackmap trackmap tracksystems";
+  gap:12px;
+  width:100%;
+  height:calc(100vh - 170px);
+  min-height:520px;
+  max-height:900px;
+}
+#instrument-grid > section{
+  min-width:0;
+  min-height:0;
+  padding:clamp(10px,1.2vw,16px);
+  overflow:hidden;
+  background:rgba(10,15,25,.85);
+  border:1px solid rgba(148,163,184,.28);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+#rpm-area{display:flex;flex-direction:column;justify-content:center;align-items:center}
+#rpm-gauge{width:min(100%,26vh,280px);max-height:calc(100% - 52px)}
+#leds{align-self:stretch}
+#led-row{justify-content:center;gap:clamp(5px,.7vw,10px);flex-wrap:nowrap}
+.led{width:clamp(12px,1.4vw,20px);height:clamp(12px,1.4vw,20px);flex:none}
+#speedo{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;flex-wrap:nowrap}
+.speed-readout{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+#speed-value{font-size:clamp(2rem,7vh,5rem)}
+#gear-label{margin-left:4px}
+#driver-controls{display:grid;gap:2px;width:min(100%,520px)}
+.driver-pedals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.driver-pedal{display:grid;grid-template-columns:auto minmax(24px,1fr) 32px;align-items:center;gap:4px;color:#cbd5e1;font-size:11px;font-weight:700}
+.pedal-meter{height:6px;overflow:hidden;border:1px solid rgba(148,163,184,.35);border-radius:999px;background:#1e293b}
+.pedal-meter span{display:block;width:0;height:100%;border-radius:inherit;transition:width .06s linear}
+#throttle-meter-fill{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.6)}
+#brake-meter-fill{background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,.6)}
+.driver-pedal b{text-align:right;font-variant-numeric:tabular-nums}
+.driver-key-hint{margin:0;color:#cbd5e1;font-size:11px;line-height:1.2;text-align:right}
+#speedo #cockpit-controls{
+  display:grid;grid-template-columns:112px minmax(0,1fr);gap:4px 8px;align-items:center;
+  width:min(100%,520px);margin:2px auto 0;padding:4px 8px;
+  border:1px solid rgba(148,163,184,.24);border-radius:10px;background:rgba(5,9,18,.72);
+}
+#speedo #cockpit-controls .sim-status-row{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+#speedo #simulation-status{font-size:.58rem;line-height:1.2}
+#speedo #cockpit-controls .wheel-wrap{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:4px}
+#speedo #cockpit-controls #steering-wheel{width:46px;height:46px;border-width:5px;outline-width:2px}
+#speedo #cockpit-controls .wheel-spoke-h{height:5px}
+#speedo #cockpit-controls .wheel-spoke-v{width:5px}
+#speedo #cockpit-controls .wheel-hub{width:18px;height:18px;border-width:1px}
+#speedo #cockpit-controls .wheel-marker{width:5px;height:8px}
+#speedo #cockpit-controls .cockpit-readout{font-size:.58rem;white-space:nowrap}
+#speedo #cockpit-controls .wheel-wrap .panel-hint{display:none}
+#speedo #cockpit-controls .pedals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:center}
+#speedo #cockpit-controls .pedal-box{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:4px}
+#speedo #cockpit-controls .pedal-track{width:30px;height:42px;border-radius:8px}
+#speedo #cockpit-controls .pedal-pad{height:14px;left:5px;right:5px}
+#speedo #cockpit-controls .pedal-box .cockpit-readout{font-size:.56rem}
+@media(max-width:420px){
+  #speedo #cockpit-controls{grid-template-columns:64px minmax(0,1fr);gap:4px;padding:4px}
+  #speedo #cockpit-controls .wheel-wrap{flex-direction:column;gap:1px}
+  #speedo #cockpit-controls #steering-wheel{width:40px;height:40px}
+  #speedo #cockpit-controls .pedal-track{width:26px;height:38px}
+  #speedo #cockpit-controls .pedal-box{gap:2px}
+  #speedo #cockpit-controls .pedal-box .cockpit-readout{font-size:.52rem}
+  .driver-key-hint{font-size:10px}
+}
+#phom-dash{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.aux-gauge{width:min(100%,18vh,160px);max-height:18vh}
+#tire-temps{align-content:center}
+#gforce-meter{width:min(100%,13vh,140px);height:auto;aspect-ratio:1}
+.g-axis{font-size:13px;color:#cbd5e1}
+.g-readout{font-size:14px}
+.g-source{font-size:13px}
+#telemetry{display:flex;flex-direction:column;padding:10px}
+#telemetry-canvas{height:clamp(90px,11vh,120px);flex:none}
+.rec-controls{gap:5px;margin:5px 0}
+.rec-btn,.export-btn{padding:6px 8px;font-size:13px}
+.telemetry-legend{flex-wrap:wrap;gap:5px 12px;font-size:13px}
+.slot-card .slot-title{font-size:13px}
+.panel-hint{margin-top:8px;color:#cbd5e1;font-size:14px;line-height:1.35}
+.aux-label,.aux-source{font-size:13px}
+#speed-unit,#gear-label{font-size:14px}
+#car-photo-panel,#jdm-gallery{flex:none}
+
+@media (max-width:1100px){
+  #instrument-grid{
+    height:auto;
+    min-height:0;
+    max-height:none;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto;
+    grid-template-areas:"phom tires" "rpm rpm" "leds speed" "gforce telemetry" "trackmap trackmap" "tracksystems tracksystems";
+  }
+  #rpm-area{min-height:300px}
+  #rpm-gauge{width:min(280px,55vw);max-height:none}
+  #gforce-meter{width:min(160px,35vw);height:auto}
+  #telemetry{min-height:400px}
+}
+@media (max-width:760px){
+  main{width:100%;padding:10px 12px 16px}
+  #instrument-grid{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"phom" "tires" "leds" "rpm" "speed" "gforce" "telemetry" "trackmap" "tracksystems";
+  }
+  #instrument-grid > section{min-height:0}
+  #rpm-area{min-height:280px}
+  #telemetry{min-height:0}
+  #telemetry-canvas{height:160px}
+  #car-photo{height:220px}
+}
+@media (min-width:1101px) and (max-height:820px){
+  #instrument-grid{grid-template-rows:minmax(220px,1.05fr) minmax(220px,1.1fr) minmax(110px,.55fr)}
+  .aux-gauge{width:min(100%,13vh,110px);max-height:13vh}
+  #gforce-meter{width:min(100%,10vh,100px)}
+  #telemetry-canvas{height:60px}
+  .telemetry-legend{gap:4px 8px;margin-bottom:4px}
+  .slot-grid{margin:4px 0}
+  .rec-controls{gap:4px;margin:3px 0}
+  .rec-btn,.export-btn{padding:5px 6px;font-size:12px}
+  .time-delta{font-size:13px}
+  #telemetry .panel-hint{margin-top:4px;font-size:13px;line-height:1.2}
+}
+body.full-cockpit main{
+  display:block;
+  width:100vw;
+  height:100dvh;
+  margin:0;
+  padding:10px;
+  background:#05080f;
+}
+body.full-cockpit #instrument-grid{
+  width:100%;
+  height:calc(100dvh - 20px);
+  min-height:0;
+  max-height:none;
+  grid-template-columns:1.2fr 1fr 1.2fr;
+  grid-template-rows:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.85fr) minmax(0,.85fr);
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.15fr);
+  grid-template-areas:"rpm speed phom" "rpm leds telemetry" "gforce tires telemetry" "trackmap trackmap tracksystems";
+  align-content:stretch;
+}
+body.full-cockpit #instrument-grid > section{display:flex;flex-direction:column;justify-content:center}
+body.full-cockpit #rpm-gauge{width:min(52vh,80vw);max-height:none}
+@media (max-width:760px){
+  body.full-cockpit main{overflow-y:auto}
+  body.full-cockpit #instrument-grid{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto;
+    grid-template-areas:"rpm" "speed" "leds" "phom" "gforce" "tires" "telemetry" "trackmap" "tracksystems";
+    height:auto;
+    min-height:100dvh;
+    overflow:visible;
+  }
+  body.full-cockpit #rpm-gauge{width:min(38vh,86vw)}
+}
+
+/* --- Phase 5: buoi canh toan trang (cross-fade), tieu de buong lai, JDM Garage & Maps --- */
+.scene-bg{position:fixed;inset:0;z-index:-2;background-position:center center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.scene-bg.is-visible{opacity:1}
+.scene-bg-shade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(5,9,18,.66),rgba(5,9,18,.8))}
+#cockpit-car-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:14px 0 2px}
+#cockpit-car-name{font-size:1.35rem;font-weight:800;letter-spacing:.02em;color:var(--text)}
+#cockpit-car-spec{font-size:.95rem;font-weight:700;color:var(--accent)}
+.garage-section-title{margin:18px 0 8px;font-size:1.05rem;letter-spacing:.03em}
+.garage-car-card,.map-scene-card{width:100%;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer}
+.garage-car-card:hover,.map-scene-card:hover{border-color:var(--accent)}
+.garage-car-card.is-active,.map-scene-card.is-active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 18px rgba(0,0,0,.45)}
+.garage-car-name{display:block;font-weight:800;font-size:.98rem}
+.garage-car-meta{display:block;margin-top:4px;font-size:.8rem;color:var(--muted)}
+.garage-active-label{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:var(--accent);color:#111;font-size:.75rem;font-weight:800}
+.garage-active-label[hidden]{display:none}
+.garage-drive-btn{display:inline-block;margin-top:8px;font-weight:700}
+.map-scene-card{padding:0;overflow:hidden}
+.map-scene-card img{width:100%;height:110px;object-fit:cover;display:block}
+.map-scene-name{display:block;padding:10px 12px 2px;font-weight:800}
+.map-scene-meta{display:block;padding:0 12px 10px;font-size:.8rem;color:var(--muted)}
+#jdm-gallery.is-collapsed{display:none}
+#garage-toggle{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:1500;padding:9px 18px;border-radius:999px;border:1px solid var(--accent);background:rgba(10,16,28,.92);color:var(--text);font-weight:800;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+body.full-cockpit #garage-toggle{display:none}
+body.garage-collapsed{padding-bottom:56px}
+@media (max-width:760px){
+  #cockpit-car-name{font-size:1.1rem}
+  #garage-toggle{bottom:8px;padding:8px 14px;font-size:.85rem}
+}
+
+/* PHASE6b: pill gon 1 hang NGOAI <main> (fixed neo dung viewport, khong bi tremor transform keo lech) */
+#sound-widget{position:fixed;top:10px;right:12px;z-index:1200;width:auto;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(10,15,26,.88);border:1px solid var(--border);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#sound-widget .sound-widget-title{font-size:.72rem;font-weight:900;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+#sound-profile-select{padding:7px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-weight:800;font-size:.8rem;max-width:190px}
+#tuning-dialog{margin:auto auto auto 12px}
+@media(max-width:640px){#sound-widget{top:8px;right:8px;padding:7px 10px}#sound-widget .sound-widget-title{display:none}#sound-profile-select{font-size:.74rem;max-width:150px}}
+@media(max-width:480px){#tuning-dialog{margin:52px auto auto}}
+
+/* --- Phase 5: buoi canh toan trang (cross-fade), tieu de buong lai, JDM Garage & Maps --- */
+.scene-bg{position:fixed;inset:0;z-index:-2;background-position:center center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.scene-bg.is-visible{opacity:1}
+.scene-bg-shade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(5,9,18,.66),rgba(5,9,18,.8))}
+#cockpit-car-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:14px 0 2px}
+#cockpit-car-name{font-size:1.35rem;font-weight:800;letter-spacing:.02em;color:var(--text)}
+#cockpit-car-spec{font-size:.95rem;font-weight:700;color:var(--accent)}
+.garage-section-title{margin:18px 0 8px;font-size:1.05rem;letter-spacing:.03em}
+.garage-car-card,.map-scene-card{width:100%;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer}
+.garage-car-card:hover,.map-scene-card:hover{border-color:var(--accent)}
+.garage-car-card.is-active,.map-scene-card.is-active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset,0 0 18px rgba(0,0,0,.45)}
+.garage-car-name{display:block;font-weight:800;font-size:.98rem}
+.garage-car-meta{display:block;margin-top:4px;font-size:.8rem;color:var(--muted)}
+.garage-active-label{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:var(--accent);color:#111;font-size:.75rem;font-weight:800}
+.garage-active-label[hidden]{display:none}
+.garage-drive-btn{display:inline-block;margin-top:8px;font-weight:700}
+.map-scene-card{padding:0;overflow:hidden}
+.map-scene-card img{width:100%;height:110px;object-fit:cover;display:block}
+.map-scene-name{display:block;padding:10px 12px 2px;font-weight:800}
+.map-scene-meta{display:block;padding:0 12px 10px;font-size:.8rem;color:var(--muted)}
+#jdm-gallery.is-collapsed{display:none}
+#garage-toggle{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:1500;padding:9px 18px;border-radius:999px;border:1px solid var(--accent);background:rgba(10,16,28,.92);color:var(--text);font-weight:800;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+body.full-cockpit #garage-toggle{display:none}
+body.garage-collapsed{padding-bottom:56px}
+@media (max-width:760px){
+  #cockpit-car-name{font-size:1.1rem}
+  #garage-toggle{bottom:8px;padding:8px 14px;font-size:.85rem}
+}
+
+/* PHASE6: sound widget -> pill fixed goc tren-phai (spec: mute noi bat goc tren cung ben phai) */
+#sound-widget{position:fixed;top:10px;right:12px;z-index:1600;width:min(430px,calc(100vw - 24px));padding:12px 16px;border-radius:999px;background:rgba(10,15,26,.86);border:1px solid var(--border);box-shadow:0 10px 28px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+#sound-widget h2{margin:0;font-size:.78rem;letter-spacing:.08em}
+#sound-widget .live-tag{display:none}
+#sound-widget .sound-status{display:none}
+#sound-widget .sound-controls{gap:8px;flex-wrap:wrap}
+#sound-mute-btn{font-size:.82rem;padding:8px 12px;white-space:nowrap}
+.sound-profile-btn{padding:6px 10px;font-size:.72rem}
+body.full-cockpit #sound-widget{display:none}
+@media(max-width:640px){#sound-widget{top:8px;right:8px;padding:10px 12px;border-radius:18px}#sound-mute-btn{font-size:.76rem}.sound-profile-btn{font-size:.66rem;padding:5px 8px}}
+
+/* PHASE6b: pill gon 1 hang NGOAI <main> (fixed neo dung viewport, khong bi tremor transform keo lech) */
+#sound-widget{position:fixed;top:10px;right:12px;z-index:1200;width:auto;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(10,15,26,.88);border:1px solid var(--border);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#sound-widget .sound-widget-title{font-size:.72rem;font-weight:900;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+#sound-profile-select{padding:7px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-weight:800;font-size:.8rem;max-width:190px}
+#tuning-dialog{margin:auto auto auto 12px}
+@media(max-width:640px){#sound-widget{top:8px;right:8px;padding:7px 10px}#sound-widget .sound-widget-title{display:none}#sound-profile-select{font-size:.74rem;max-width:150px}}
+@media(max-width:480px){#tuning-dialog{margin:52px auto auto}}
+
+/* Keep the road simulation contained in a compact hero strip, never in the dashboard flow. */
+#car-photo-panel{height:clamp(180px,24vh,240px);min-height:0}
+#road-drive-scene{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;background:#0b1220}
+#road-drive-scene::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(5,9,18,.38),rgba(5,9,18,.08) 55%,rgba(5,9,18,.55))}
+.car-photo-figure.vehicle-photo-card{position:absolute;inset:0;z-index:0;margin:0}
+#car-photo{width:100%;height:100%;object-fit:cover;filter:brightness(.62) saturate(.82)}
+#car-photo-caption{z-index:4;padding:26px 16px 10px}
+.drive-road-plane{position:absolute;inset:auto 0 0;height:40%;z-index:1;overflow:hidden;background:linear-gradient(180deg,rgba(15,23,42,.14),rgba(2,6,23,.9))}
+.drive-road-line{position:absolute;left:34%;top:52%;width:32%;height:2px;background:repeating-linear-gradient(90deg,transparent 0 28px,rgba(226,232,240,.76) 28px 48px,transparent 48px 78px);animation:road-line-scroll var(--road-motion-duration,1.3s) linear infinite}
+@keyframes road-line-scroll{to{transform:translateX(-78px)}}
+#drive-car{position:absolute;left:50%;bottom:0;z-index:2;width:min(530px,56vw);height:auto;transform:translateX(-50%);filter:drop-shadow(0 8px 12px rgba(0,0,0,.7));pointer-events:none}
+.drive-car-body{fill:rgba(15,23,42,.94);stroke:var(--accent);stroke-width:4;stroke-linejoin:round}
+.drive-car-window{fill:#111827;stroke:#cbd5e1;stroke-width:3}
+.drive-car-trim{fill:none;stroke:#94a3b8;stroke-width:4;stroke-linecap:round}
+.drive-wheel-tire{fill:#020617;stroke:#475569;stroke-width:4}
+.drive-wheel-rim{fill:#1e293b;stroke:var(--accent);stroke-width:4}
+.drive-wheel-spoke{fill:none;stroke:#cbd5e1;stroke-width:3}
+.drive-wheel-spokes{transform-box:fill-box;transform-origin:center;animation:wheel-spin var(--road-motion-duration,1.3s) linear infinite}
+@keyframes wheel-spin{to{transform:rotate(360deg)}}
+.drive-hud{position:absolute;top:12px;right:14px;z-index:3;display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid rgba(203,213,225,.28);border-radius:12px;background:rgba(10,15,25,.86);backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.drive-hud-label{color:#cbd5e1;font-size:.68rem;font-weight:800;letter-spacing:.1em}
+.drive-hud strong{display:flex;align-items:baseline;gap:5px;color:#f8fafc;font-size:1.55rem;font-variant-numeric:tabular-nums;line-height:1}
+.drive-hud small{color:var(--accent);font-size:.62rem;letter-spacing:.08em}
+@media(max-width:760px){
+  #car-photo-panel{height:clamp(150px,38vw,210px)}
+  #car-photo{height:100%}
+  #drive-car{width:min(82vw,460px)}
+  .drive-hud{top:8px;right:8px;gap:8px;padding:6px 9px}
+}
+@media(min-width:761px){
+  header{align-items:center}
+  #car-selector{order:1;flex:1 1 100%;margin:24px 0 0}
+  #drive-mode-switcher{position:static;order:2;z-index:auto}
+  header>#help-button,header>#ignition,header>#mute-toggle,header>#tuning-toggle,header>#full-cockpit-btn{order:2}
+}
+@media(max-width:760px){
+  header{padding-top:62px;align-items:flex-start}
+  header h1{flex:1 1 100%}
+  #car-selector{order:1;flex:1 1 100%;margin-left:0}
+  #drive-mode-switcher{position:static;order:2;z-index:auto}
+  header>#help-button,header>#ignition,header>#mute-toggle,header>#tuning-toggle,header>#full-cockpit-btn{order:2}
+}
+/* === Theme switcher + Fit 100vh (Phase 7) === */
+body[data-theme="amber"]{--accent:#f5a623;--panel:#131a26;--panel-2:#1a2332;--border:#2d3548;--text:#e2e8f0;--muted:#94a3b8}
+body[data-theme="nismo"]{--accent:#22d3ee;--panel:#0a1622;--panel-2:#0f2233;--border:#164e63;--text:#e0f2fe;--muted:#7dd3fc}
+body[data-theme="motec"]{--accent:#e5e7eb;--panel:#0a0a0a;--panel-2:#171717;--border:#262626;--text:#f5f5f5;--muted:#a3a3a3}
+body[data-theme="motec"] #rpm-gauge .rpm-arc,body[data-theme="motec"] .aux-gauge-arc{stroke:#ef4444}
+body[data-theme="nismo"] #rpm-gauge .rpm-arc,body[data-theme="nismo"] .aux-gauge-arc{stroke:#22d3ee}
+.cluster-theme-switcher{display:flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:999px;background:rgba(10,15,25,.85);align-items:center}
+.cluster-theme-switcher button{padding:6px 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);font-size:.72rem;font-weight:800;white-space:nowrap}
+.cluster-theme-switcher button[aria-pressed="true"]{background:var(--accent);color:#111}
+#gamepad-status{font-size:.72rem;font-weight:800;color:var(--muted);white-space:nowrap}
+#gamepad-status.on{color:#22c55e}
+@media(min-width:761px){
+ body{height:100dvh;min-height:100dvh;overflow:hidden}
+ header{flex:none;padding:6px 14px}
+ header h1{font-size:1.05rem}
+ #car-selector{margin-top:4px}
+ #cockpit-car-title{margin:4px 16px 0;flex:none}
+ #cockpit-car-name{font-size:1.05rem}
+main#cockpit{flex:1 1 auto;min-height:0;width:min(97%,1600px);padding:6px 0 16px;gap:8px}
+#car-photo-panel{height:clamp(70px,8vh,95px);flex:none}
+ #instrument-grid{flex:1 1 auto;min-height:0;height:auto;grid-template-rows:minmax(0,.8fr) minmax(0,.9fr) minmax(0,.8fr) minmax(0,.8fr);grid-template-areas:"phom leds gforce" "tires rpm telemetry" "tires speed telemetry" "tires speed telemetry";gap:8px}
+#rpm-gauge{width:min(22vh,240px)}
+#gforce-meter{width:min(11vh,120px)}
+.aux-gauge{width:min(15vh,140px)}
+#telemetry>h2{display:none}
+#telemetry{gap:4px;padding:8px}
+#telemetry-canvas,#dyno-canvas{height:clamp(125px,15vh,170px)}
+.telemetry-legend{position:absolute;z-index:1;top:3px;right:4px;gap:4px 8px;margin:0;padding:3px 6px;border:1px solid rgba(148,163,184,.18);border-radius:7px;background:rgba(5,9,18,.78);font-size:10px;pointer-events:none}
+.telemetry-legend span:nth-child(-n+3){display:none}
+ #cockpit-stage{height:0;min-height:0;margin:0;border:0}
+#cockpit-controls{flex:none;padding:2px 16px 0;gap:2px 12px}
+#steering-wheel{width:64px;height:64px;border-width:6px}
+.wheel-hub{width:24px;height:24px}
+.wheel-spoke-h{height:6px}
+.wheel-spoke-v{width:6px}
+.wheel-marker{width:6px;height:10px}
+.pedal-track{height:50px;width:44px;border-radius:10px}
+.pedal-pad{height:18px;left:6px;right:6px}
+.wheel-wrap .panel-hint{display:none}
+.cockpit-readout{font-size:.7rem}
+ #dr-controls-note{display:none}
+}
+@media(max-width:1100px) and (min-width:761px){
+ body{height:auto;overflow:auto}
+ #instrument-grid{grid-template-areas:"phom tires" "rpm rpm" "leds speed" "gforce gforce" "telemetry telemetry"}
+}
+@media(max-width:760px){
+ #instrument-grid{grid-template-areas:"phom" "tires" "leds" "rpm" "speed" "gforce" "telemetry"}
+}
+.garage-detail-btn{margin-top:8px;margin-left:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--accent);background:var(--panel-2);color:var(--text);font-weight:800;font-size:.75rem}
+.garage-detail-btn:hover{background:var(--accent);color:#111}
+#garage-backdrop{position:fixed;inset:0;background:rgba(3,7,14,.62);z-index:1499;opacity:0;pointer-events:none;transition:opacity .25s ease}
+#garage-backdrop.show{opacity:1;pointer-events:auto}
+#jdm-gallery{position:fixed;left:50%;bottom:0;width:min(1180px,96vw);max-height:72vh;overflow-y:auto;z-index:1500;margin:0;border-radius:16px 16px 0 0;transform:translate(-50%,115%);pointer-events:none;transition:transform .3s ease}
+#jdm-gallery.is-open{transform:translate(-50%,0);pointer-events:auto}
+#jdm-gallery.is-collapsed{display:block}
+body.garage-collapsed{padding-bottom:0}
+@media(min-width:1101px) and (max-height:820px){
+ #instrument-grid{grid-template-rows:minmax(0,.9fr) minmax(0,.95fr) minmax(0,.8fr) minmax(0,.8fr)}
+ #telemetry .panel-hint{display:none}
+ .performance-table-wrap{max-height:64px}
+}
+@media(min-width:761px){
+ #telemetry-canvas,#dyno-canvas{height:clamp(140px,18vh,190px)}
+ .performance-table-wrap{max-height:96px}
+}
+/* === Phase 8: Spacious Data Analysis — 3 independent cards, natural vertical flow === */
+#telemetry{min-width:0;overflow:visible}
+.data-analysis-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
+@media(min-width:1181px){.data-analysis-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+@media(max-width:1180px) and (min-width:761px){.data-analysis-grid{grid-template-columns:minmax(0,1fr)}}
+.analysis-card{min-width:0;padding:20px 22px;border:1px solid rgba(148,163,184,.28);border-radius:16px;background:rgba(10,15,25,.92)}
+.analysis-card h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;margin:0 0 12px;color:#f1f5f9;font-size:1rem;font-weight:900;letter-spacing:.06em}
+.analysis-subtitle{margin:-4px 0 14px;color:var(--muted);font-size:.9rem;line-height:1.45}
+.drag-card .performance-metrics{gap:12px}
+.drag-card .performance-metric{padding:16px 14px;border:1px solid rgba(245,166,35,.22);border-radius:12px;background:#111a29}
+.drag-card .performance-metric>span{font-size:.86rem;letter-spacing:.03em}
+.drag-card .performance-metric strong{font-size:clamp(1.5rem,2.2vw,2rem);line-height:1.15;margin-top:6px}
+.drag-card .performance-metric small{font-size:.82rem;margin-top:4px}
+.reset-best-btn{margin-top:16px;min-height:48px;padding:12px 22px;font-size:.95rem;font-weight:900;letter-spacing:.05em}
+.telemetry-card .telemetry-legend,.dyno-card .dyno-legend{font-size:.9rem;gap:8px 18px;margin-bottom:12px}
+#telemetry-canvas,#dyno-canvas{height:280px;min-height:260px;border-radius:12px}
+.telemetry-card .rec-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 12px}
+.telemetry-card .rec-btn,.telemetry-card .export-btn{padding:13px 16px;min-height:52px;font-size:.92rem}
+.telemetry-card .slot-select small{font-size:.78rem}
+.telemetry-card .time-delta{font-size:1rem}
+.dyno-live-readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.dyno-readout{padding:14px 16px;border-radius:12px;background:#111a29;border:1px solid var(--border)}
+.dyno-readout span{display:block;color:var(--muted);font-size:.82rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.dyno-readout strong{display:block;margin-top:4px;font-size:clamp(1.45rem,2vw,1.9rem);font-variant-numeric:tabular-nums;line-height:1.1}
+.dyno-readout-hp strong{color:#fb6b5b}
+.dyno-readout-torque strong{color:#2dd4bf}
+@media(min-width:761px){
+ body{height:auto;min-height:100dvh;overflow-x:clip;overflow-y:auto}
+ main#cockpit{flex:none;height:auto;min-height:0;padding-bottom:72px}
+ #instrument-grid{flex:none;height:auto;min-height:0;max-height:none;grid-template-rows:auto;grid-template-areas:"phom leds gforce" "tires rpm rpm" "tires speed speed"}
+}
+@media(max-width:1100px) and (min-width:761px){
+ #instrument-grid{grid-template-areas:"phom tires" "rpm rpm" "leds speed" "gforce gforce"}
+}
+body.full-cockpit main{overflow-y:auto}
+body.full-cockpit #instrument-grid{grid-template-areas:"rpm speed phom" "rpm leds phom" "gforce tires tires"}
+@media(max-width:760px){
+ body.full-cockpit #instrument-grid{grid-template-areas:"rpm" "speed" "leds" "phom" "gforce" "tires"}
+}
+@media(max-width:760px){
+ #telemetry-canvas,#dyno-canvas{height:260px;min-height:260px}
+ .telemetry-card .rec-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .drag-card .performance-metrics{gap:8px}
+ .analysis-card{padding:16px}
+}
+@media(max-width:480px){
+ .telemetry-card .rec-controls{grid-template-columns:minmax(0,1fr)}
+ .dyno-live-readouts{grid-template-columns:minmax(0,1fr)}
+}
+/* === Restored components missing from both sources (match current JS templates) === */
+.tire-card{min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:#1e293b;color:#0b0e14}
+.tire-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tire-card-head strong{font-size:.85rem}
+.tire-avg{font-variant-numeric:tabular-nums;font-weight:800}
+.tire-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}
+.tire-zone{display:grid;gap:1px;padding:5px 6px;border-radius:7px;background:rgba(2,6,23,.42);color:#e2e8f0;text-align:center}
+.tire-zone i{font-style:normal;font-size:.55rem;font-weight:800;letter-spacing:.05em;color:#cbd5e1}
+.tire-zone b{font-size:.78rem;font-variant-numeric:tabular-nums}
+.tire-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:.68rem;font-weight:700}
+.tire-meta b{font-variant-numeric:tabular-nums}
+.brake-disc{display:grid;gap:4px;margin-top:7px;font-size:.62rem;font-weight:800;letter-spacing:.05em}
+.brake-disc-track{height:8px;overflow:hidden;border-radius:999px;background:#0f172a;border:1px solid rgba(255,255,255,.25)}
+.brake-disc-track i{display:block;height:100%;width:0}
+.mini-lamp{display:inline-block;padding:2px 7px;border-radius:999px;border:1px solid var(--border);background:#1e293b;color:#64748b;font-size:.62rem;font-weight:900;letter-spacing:.05em}
+.mini-lamp.on{background:#f59e0b;border-color:#f59e0b;color:#111}
+#limp-badge[hidden]{display:none}
+.track-map-readout{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-size:.8rem;color:var(--muted)}
+.track-map-readout b{color:var(--text);font-variant-numeric:tabular-nums}
+.track-system-stat strong.sector-purple{color:#c084fc}
+.track-system-stat strong.sector-green{color:#22c55e}
+.track-system-stat strong.sector-yellow{color:#facc15}
+.track-system-stat strong.sector-red{color:#ef4444}
+.track-system-stat strong.faster{color:#22c55e}
+.track-system-stat strong.slower{color:#ef4444}
+.g-ring{position:absolute;border:1px solid #2d3548;border-radius:50%;transform:translate(-50%,-50%);left:50%;top:50%;pointer-events:none}
+.g-trail-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.g-trail-svg #g-trail{fill:none;stroke:#f8fafc;stroke-width:1;opacity:.55}
+.g-peak{fill:#fbbf24;stroke:#111827;stroke-width:.6}
+.g-electronic{display:inline-flex;gap:5px;align-items:center}
+.g-peaks-text{flex-basis:100%;font-size:.72rem;color:var(--muted)}
+.tech-term{border-bottom:1px dotted var(--muted);cursor:help}
+.aux-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.aux-stat{min-width:0;padding:7px 8px;border-radius:8px;background:#111a29;border:1px solid rgba(148,163,184,.22);text-align:left}
+.aux-stat span{display:block;color:var(--muted);font-size:.62rem;font-weight:800;letter-spacing:.04em}
+.aux-stat strong{display:block;margin-top:2px;color:var(--text);font-size:.85rem;font-variant-numeric:tabular-nums}
+.aux-btn{font:inherit;color:var(--text);cursor:pointer}
+.aux-btn:hover{border-color:var(--accent)}
+.motec-readout{display:flex;gap:14px;justify-content:center;margin-top:6px;font-size:.8rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.rpm-linear-row{display:flex;align-items:center;gap:8px;margin:6px auto 2px;max-width:320px;color:var(--muted);font-size:.7rem;font-weight:800}
+.rpm-linear-track{flex:1;height:6px;overflow:hidden;border-radius:999px;background:#1e293b;border:1px solid var(--border)}
+#rpm-linear-fill{display:block;height:100%;width:0;background:var(--accent);transition:width .08s linear}
+#rpm-area.shift-alert{animation:shiftAlertPulse .45s ease-in-out infinite}
+@keyframes shiftAlertPulse{50%{box-shadow:0 0 0 2px rgba(239,68,68,.75)}}
+.mini-lamp.blink{animation:recBlink 1s steps(2,start) infinite}
+.mini-lamp.on-red{background:#ef4444;border-color:#ef4444;color:#fff}
+.mini-lamp.on-orange{background:#f97316;border-color:#f97316;color:#111}
+.mini-lamp.on-yellow{background:#facc15;border-color:#facc15;color:#111}
+body[data-theme="nismo"] #rpm-gauge .rpm-arc,body[data-theme="nismo"] .aux-gauge-arc{stroke:#22d3ee}
+body[data-theme="motec"] #rpm-gauge .rpm-arc,body[data-theme="motec"] .aux-gauge-arc{stroke:#ef4444}
+#gamepad-status.on{color:#22c55e}
+img.img-failed{display:none}
+body.garage-open #garage-backdrop{opacity:1;pointer-events:auto}
+#telemetry.compare-on .telemetry-chart{outline:2px solid rgba(56,189,248,.45)}
+
+/* --- Track systems panel: sits beside #trackmap on desktop, stacks on narrow/full-cockpit --- */
+#trackmap{grid-area:trackmap;min-width:0}
+#track-systems-panel{grid-area:tracksystems;min-width:0;overflow:hidden}
+.track-systems-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.track-system-group{min-width:0;padding:9px 10px;border:1px solid rgba(148,163,184,.22);border-radius:10px;background:#111a29}
+.track-system-group h3{margin:0 0 7px;color:#94a3b8;font-size:.66rem;font-weight:900;letter-spacing:.06em}
+.track-system-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.track-system-stat{min-width:0;padding:6px 7px;border-radius:8px;background:rgba(2,6,23,.55)}
+.track-system-stat span{display:block;color:#94a3b8;font-size:.6rem;font-weight:700;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-system-stat strong{display:block;margin-top:2px;color:#f8fafc;font-size:.86rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-system-stat strong.is-current{color:#22d3ee}
+.track-system-stat strong.warn-amber{color:#fbbf24}
+.track-system-stat strong.warn-red{color:#ef4444}
+.track-system-sub{grid-column:1/-1}
+@media(max-width:760px){.track-systems-groups{grid-template-columns:minmax(0,1fr)}}
+body.full-cockpit #track-systems-panel{overflow:hidden}
+body.full-cockpit .track-system-stat strong{font-size:.78rem}
+body.full-cockpit .track-system-group{padding:7px 8px}
+
+/* --- Controller & Input Hub (synced from index.html) --- */
+#input-hub-toggle{border:1px solid var(--border);background:var(--panel-2);color:var(--text);padding:10px 14px;border-radius:999px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+#input-hub-toggle:hover{border-color:var(--accent);color:var(--accent)}
+header>#input-hub-toggle{order:2}
+@media(min-width:761px){header>#input-hub-toggle{order:2}}
+/* Input Hub toggle stays compact on narrow headers (never crowds #gamepad-status) */
+@media(max-width:760px){header>#input-hub-toggle{order:2;padding:8px 10px;font-size:.8rem}}
+@media(max-width:480px){#input-hub-toggle{padding:7px 9px;font-size:.76rem}}
+#input-hub-dialog{position:fixed;inset:0;height:fit-content;z-index:1300;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px);margin:auto;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.55);pointer-events:auto}
+@media(max-width:480px){#input-hub-dialog{margin:auto;width:calc(100vw - 16px);max-height:92vh}}
+#input-hub-dialog .input-hub-meter .input-hub-bar{position:relative;z-index:2}
+#input-hub-dialog::backdrop{background:rgba(3,7,14,.72);backdrop-filter:blur(3px)}
+#input-hub-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#input-hub-content{display:grid;gap:14px;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.input-hub-source{font-size:.95rem;font-weight:800;color:var(--accent)}
+.input-hub-meter{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:.8rem;font-weight:700}
+.input-hub-bar{height:10px;overflow:hidden;border:1px solid rgba(148,163,184,.35);border-radius:999px;background:#1e293b}
+.input-hub-bar>span{display:block;width:0;height:100%;border-radius:inherit;transition:width .06s linear}
+#input-hub-throttle-fill{background:#22c55e}
+#input-hub-brake-fill{background:#ef4444}
+#input-hub-steer-fill{background:#38bdf8}
+.input-hub-meter b{text-align:right;font-variant-numeric:tabular-nums}
+.input-hub-shift{display:flex;gap:8px}
+.input-hub-shift span{flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#111a29;color:var(--muted);font-weight:800;text-align:center;font-size:.78rem}
+.input-hub-shift span.on{background:var(--accent);color:#111;border-color:transparent}
+.input-hub-row{display:grid;gap:6px}
+.input-hub-row label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:.9rem}
+.input-hub-row output{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:800}
+.input-hub-row small{color:var(--muted);font-size:.76rem;line-height:1.4}
+.input-hub-row input[type="range"]{width:100%;accent-color:var(--accent);min-height:28px}
+.input-hub-rumble{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#input-hub-rumble-toggle{padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel-2);color:var(--muted);font-weight:800}
+#input-hub-rumble-toggle[aria-pressed="true"]{background:var(--accent);color:#111;border-color:transparent}
+#input-hub-test-rumble{padding:8px 14px;border-radius:999px;border:1px solid var(--accent);background:var(--panel-2);color:var(--text);font-weight:800}
+#input-hub-test-rumble:hover{background:var(--accent);color:#111}
+#input-hub-rumble-status{font-size:.8rem;color:var(--muted)}
+
+/* =====================================================================
+   BALANCED LAYOUT (single source of truth â€” appended last, wins over all
+   earlier Phase 7/8 overrides that squeezed panels to the left edge)
+   - Shell centered: header / title / main share one centered column.
+   - Instrument grid symmetric about the page center: the center column
+     (RPM) sits on the vertical axis, flanked by equal side columns.
+   - All 9 panels own a named area again (telemetry/trackmap/tracksystems
+     were dropped by the old override and collapsed to ~50px at left).
+   ===================================================================== */
+
+/* --- Centered shell: header, car title, main aligned on one axis --- */
+header{justify-content:center}
+#cockpit-car-title{
+  width:min(97%,1600px);margin-left:auto;margin-right:auto;
+  justify-content:center;text-align:center;
+}
+#cockpit-car-title #cockpit-car-spec{flex-basis:100%;text-align:center}
+main#cockpit{margin-inline:auto}
+#car-photo-panel{width:100%;margin-inline:auto}
+#jdm-gallery{margin-inline:auto}
+
+/* --- Instrument grid: symmetric 3-column dashboard --- */
+#instrument-grid{
+  width:100%;
+  margin-inline:auto;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);
+  grid-template-rows:auto;
+  grid-template-areas:
+    "phom leds gforce"
+    "tires rpm telemetry"
+    "tires speed telemetry"
+    "trackmap trackmap tracksystems";
+  gap:14px;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  align-content:start;
+}
+#instrument-grid > section{min-width:0;width:100%}
+#telemetry{min-width:0;width:100%}
+.data-analysis-grid{width:100%}
+
+/* --- Tablet: symmetric 2-column --- */
+@media (max-width:1100px) and (min-width:761px){
+  #instrument-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto;
+    grid-template-areas:
+      "phom tires"
+      "rpm rpm"
+      "leds speed"
+      "gforce telemetry"
+      "trackmap trackmap"
+      "tracksystems tracksystems";
+  }
+}
+
+/* --- Mobile: single centered column --- */
+@media (max-width:760px){
+  #instrument-grid{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto;
+    grid-template-areas:
+      "phom" "tires" "leds" "rpm" "speed" "gforce"
+      "telemetry" "trackmap" "tracksystems";
+  }
+  #cockpit-car-title{width:min(100% - 24px,1600px)}
+}
+
+/* --- Full cockpit: symmetric, centered, fills viewport --- */
+body.full-cockpit #instrument-grid{
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.15fr);
+  grid-template-rows:minmax(0,1.05fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.9fr);
+  grid-template-areas:
+    "rpm speed phom"
+    "rpm leds telemetry"
+    "gforce tires telemetry"
+    "trackmap trackmap tracksystems";
+  align-content:stretch;
+  justify-content:center;
+}
+@media (max-width:760px){
+  body.full-cockpit #instrument-grid{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto;
+    grid-template-areas:
+      "rpm" "speed" "leds" "phom" "gforce" "tires"
+      "telemetry" "trackmap" "tracksystems";
+  }
+}
+
+
+/* =====================================================================
+   BALANCED LAYOUT v2 (single source of truth - appended last)
+   - Shell centered on one axis (header / title / main).
+   - Instrument grid: 8 panels symmetric about page center, RPM on axis.
+   - #telemetry lives OUTSIDE the grid as a full-width panel below it
+     (Phase 8 design): inside one grid cell its 2-col cards got squeezed
+     and charts were clipped at the right edge.
+   - Full-cockpit uses auto rows + scroll: fixed fr rows clipped content.
+   ===================================================================== */
+
+/* --- Centered shell --- */
+header{justify-content:center}
+#cockpit-car-title{width:min(97%,1600px);margin-left:auto;margin-right:auto;justify-content:center;text-align:center}
+#cockpit-car-title #cockpit-car-spec{flex-basis:100%;text-align:center}
+main#cockpit{margin-inline:auto}
+#car-photo-panel{width:100%;margin-inline:auto}
+#jdm-gallery{margin-inline:auto}
+
+/* --- Instrument grid: symmetric 3-column, RPM centered --- */
+#instrument-grid{
+  flex:none;width:100%;margin-inline:auto;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);
+  grid-template-rows:auto;
+  grid-template-areas:
+    "phom leds leds"
+    "tires rpm gforce"
+    "tires speed gforce"
+    "trackmap trackmap tracksystems";
+  gap:14px;height:auto;min-height:0;max-height:none;align-content:start;
+}
+#instrument-grid>section{min-width:0;width:100%}
+#leds{display:flex;flex-direction:column;justify-content:center}
+#gforce{display:flex;flex-direction:column;justify-content:center}
+
+/* --- Telemetry: full-width panel below the grid --- */
+#telemetry{width:100%;margin:2px auto 0;min-width:0}
+#telemetry>h2{display:block}
+.telemetry-card .telemetry-legend{position:static;pointer-events:auto;background:none;border:0;padding:0;font-size:.9rem}
+.telemetry-card .telemetry-legend span:nth-child(-n+3){display:flex}
+.data-analysis-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;width:100%}
+@media(min-width:761px){
+  .data-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .data-analysis-grid .drag-card{grid-column:1/-1}
+}
+
+/* --- Tablet: symmetric 2-column --- */
+@media (max-width:1100px) and (min-width:761px){
+  #instrument-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto;
+    grid-template-areas:
+      "phom tires"
+      "rpm rpm"
+      "leds speed"
+      "gforce gforce"
+      "trackmap trackmap"
+      "tracksystems tracksystems";
+  }
+}
+
+/* --- Mobile: single centered column --- */
+@media (max-width:760px){
+  #instrument-grid{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto;
+    grid-template-areas:
+      "phom" "tires" "leds" "rpm" "speed" "gforce"
+      "trackmap" "tracksystems";
+  }
+  #cockpit-car-title{width:min(100% - 24px,1600px)}
+}
+
+/* --- Full cockpit: auto rows (no clipping), scrolls if needed --- */
+body.full-cockpit main{overflow-y:auto}
+body.full-cockpit #instrument-grid{
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.15fr);
+  grid-template-rows:auto;
+  grid-template-areas:
+    "rpm speed phom"
+    "rpm leds gforce"
+    "tires tires tires"
+    "trackmap trackmap tracksystems";
+  height:auto;min-height:0;align-content:start;justify-content:center;
+}
+body.full-cockpit #telemetry{margin-top:14px}
+@media (max-width:760px){
+  body.full-cockpit #instrument-grid{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto;
+    grid-template-areas:
+      "rpm" "speed" "leds" "phom" "gforce" "tires"
+      "trackmap" "tracksystems";
+  }
+}
+
+/* === Track/Weather + Race Engineer + Head-to-Head + Tech Tips === */
+#track-condition-control{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;color:var(--text);white-space:nowrap}
+#track-condition-select,#engineer-lang-select{background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 8px;font:inherit}
+#head2head-toggle{border:1px solid var(--border);background:var(--panel-2);color:var(--text);padding:10px 14px;border-radius:999px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+#head2head-toggle:hover{border-color:var(--accent);color:var(--accent)}
+#race-engineer-panel{margin-top:10px;border-top:1px solid var(--border);padding-top:10px}
+.engineer-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.engineer-controls button{border:1px solid var(--border);background:var(--panel-2);color:var(--text);border-radius:999px;padding:6px 10px;font-weight:700}
+.engineer-controls button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#engineer-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto;font-size:.82rem;line-height:1.35}
+#engineer-log li{background:var(--panel-2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:6px 8px}
+#engineer-log li[data-level="warn"]{border-left-color:#f59e0b}
+#engineer-log li[data-level="success"]{border-left-color:#22c55e}
+#engineer-log:empty::after{content:"Race Engineer đang lắng nghe…";color:var(--muted)}
+#head2head-dialog{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--border);border-radius:16px;background:var(--panel);color:var(--text);padding:18px}
+.head2head-table-wrap{overflow-x:auto}
+.head2head-table{width:100%;border-collapse:collapse;min-width:560px}
+.head2head-table th,.head2head-table td{border:1px solid var(--border);padding:9px 10px;text-align:center}
+.head2head-table tbody th{text-align:left;font-weight:700}
+.head2head-table td.is-best{background:rgba(34,197,94,.18);font-weight:800}
+body.tech-tips-on [data-tech-tip]{position:relative;cursor:help}
+body.tech-tips-on .tech-term{text-decoration:underline dotted var(--accent) 2px;text-underline-offset:3px}
+body.tech-tips-on [data-tech-tip]::after{content:attr(data-tech-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%) translateY(4px);width:max-content;max-width:min(320px,80vw);background:#020617;color:#f8fafc;border:1px solid var(--accent);border-radius:10px;padding:9px 11px;font-size:.78rem;line-height:1.4;font-weight:600;white-space:normal;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;z-index:60}
+body.tech-tips-on [data-tech-tip]:hover::after,body.tech-tips-on [data-tech-tip]:focus::after,body.tech-tips-on [data-tech-tip]:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:760px){#track-condition-control{font-size:.72rem}}
+
+/* === RESTORED LAYOUT (khop anh mau goc) - appended last, wins over Phase 7/8 overrides ===
+   Thu tu trang: luoi 3 cot dong ho -> LIVE ROAD SIM -> Telemetry full-width
+   -> TrackMap/TrackSystems (trong luoi, full-width) -> JDM Garage (drawer)
+   -> footer vo-lang/ban dap (#cockpit-controls ngoai <main>). */
+#instrument-grid{
+  display:grid;width:100%;margin-inline:auto;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);
+  grid-template-rows:auto;
+  grid-template-areas:
+    "phom leds gforce"
+    "tires rpm gforce"
+    "tires speed gforce"
+    "trackmap tracksystems tracksystems";
+  gap:14px;height:auto;min-height:0;max-height:none;align-content:start;
+}
+#instrument-grid>section{min-width:0;width:100%}
+#telemetry{grid-area:auto;width:100%;margin:2px auto 0;min-width:0}
+@media (max-width:1100px) and (min-width:761px){
+  #instrument-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;
+    grid-template-areas:
+      "phom tires" "rpm rpm" "leds speed" "gforce gforce"
+      "trackmap trackmap" "tracksystems tracksystems";
+  }
+}
+@media (max-width:760px){
+  #instrument-grid{
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto;
+    grid-template-areas:
+      "phom" "tires" "leds" "rpm" "speed" "gforce" "trackmap" "tracksystems";
+  }
+}
+body.full-cockpit #instrument-grid{
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.15fr);
+  grid-template-rows:auto;
+  grid-template-areas:
+    "rpm speed phom" "rpm leds gforce" "tires tires tires"
+    "trackmap trackmap tracksystems";
+  height:auto;min-height:0;align-content:start;justify-content:center;
+}
+@media (max-width:760px){
+  body.full-cockpit #instrument-grid{
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto;
+    grid-template-areas:
+      "rpm" "speed" "leds" "phom" "gforce" "tires" "trackmap" "tracksystems";
+  }
+}
+/* Footer cockpit: full width nhu anh mau, khong con bi #speedo thu nho */
+#cockpit-controls{
+  display:grid;grid-template-columns:auto 1fr;width:min(1600px,97%);margin:8px auto 0;
+  padding:10px 16px 16px;align-items:start;justify-items:stretch;
+}
+#race-engineer-panel{
+  grid-column:1/-1;width:100%;margin:0 0 10px;padding:10px 14px;
+  border:1px solid var(--border);border-radius:14px;background:var(--panel);
+}
+body.full-cockpit #cockpit-controls{display:none}
+.engineer-controls{justify-content:flex-start}
+/* Garage drawer: chi hien khi .is-open (khong de len footer khi dong) */
+#jdm-gallery{visibility:hidden;pointer-events:none}
+#jdm-gallery.is-open{visibility:visible;pointer-events:auto}
+/* Footer: nhom vo-lang + ban dap gom ve ben trai nhu anh mau */
+#cockpit-controls .pedals{justify-self:start}
+#cockpit-controls .wheel-wrap{justify-self:start}
+/* Canvas charts phai co width: #dyno-canvas chi duoc set height o cac block truoc
+   -> giu chieu rong thuoc tinh (800px), tran card o mobile va bi cat o mep phai. */
+#telemetry-canvas,#dyno-canvas{width:100%;max-width:100%;display:block}
+.dyno-wrap{min-width:0}
+.telemetry-chart{min-width:0}
+
+/* === Top placement (yeu cau moi) =======================================
+   Thu tu: header -> tieu de + thong so xe -> LIVE ROAD SIM (mo hinh xe)
+   -> dieu khien vo-lang/ga/phanh (trong <main>, ngay truoc luoi dong ho)
+   -> luoi dong ho -> Telemetry -> Race Engineer (cuoi trang).           */
+/* 1) Mo hinh xe: du cao de than xe + banh xe khong bi cat o mep tren/duoi */
+#car-photo-panel{width:min(1600px,97%);height:clamp(170px,22vh,240px);margin:8px auto 0}
+#car-photo-panel #drive-car{width:min(560px,60vw)}
+/* 2) Cum dieu khien o tren: nao du de thao tac ma van thay RPM/Gear/LED ngay duoi */
+#cockpit-controls{
+  display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:start;
+  width:100%;margin:0;padding:8px 12px 10px;
+}
+#cockpit-controls .sim-status-row{grid-column:1/-1}
+#cockpit-controls .wheel-wrap{justify-self:center}
+#cockpit-controls .pedals{justify-self:center}
+#cockpit-controls .pedal-track{height:104px}
+/* Race Engineer tach rieng o cuoi trang nen can khung day du chieu ngang */
+#race-engineer-panel{width:min(1600px,97%);margin:10px auto 0}
+@media(max-width:760px){
+  #car-photo-panel{width:100%;height:clamp(150px,38vw,210px);margin-top:6px}
+  #cockpit-controls{grid-template-columns:1fr;justify-items:center;padding:8px 12px 10px}
+  #cockpit-controls .pedal-track{height:96px}
+  #race-engineer-panel{width:100%;margin-top:8px}
+}
+/* 3) TrackMap: canvas phai co width, neu khong se giu 640px va tran widget */
+#trackmap{min-width:0;overflow:hidden}
+#track-map-canvas{width:100%;max-width:100%;display:block}
+/* 4) Nut Sound o pill goc tren-phai: dong bo mau accent nhu #mute-toggle o header */
+#sound-mute-btn{
+  border:1px solid var(--accent);background:var(--accent);color:#111;
+  padding:8px 14px;border-radius:999px;font-weight:800;letter-spacing:.04em;white-space:nowrap;
+}
+#sound-mute-btn:hover{filter:brightness(1.08)}
+#sound-mute-btn[aria-pressed="true"]{background:var(--panel-2);color:var(--muted);border-color:var(--border)}
+/* 5) main#cockpit la flex-column va #instrument-grid cu co order:-1 -> du DOM dung
+   thi luoi dong ho van nhay len truoc cum dieu khien. Reset order + sticky cum dieu khien:
+   cuon xuong RPM/Speed thi vo-lang/ga/phanh van neo o tren de thay thay doi ngay. */
+#instrument-grid{order:0}
+main#cockpit>#cockpit-controls{
+  position:sticky;top:56px;z-index:300;
+  display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:start;
+  width:100%;margin:0 0 10px;padding:10px 14px;
+  border:1px solid var(--border);border-radius:14px;
+  background:rgba(10,15,25,.92);box-shadow:0 10px 28px rgba(0,0,0,.35);
+}
+main#cockpit>#cockpit-controls .wheel-wrap{justify-self:start}
+main#cockpit>#cockpit-controls .pedals{justify-self:start}
+main#cockpit>#cockpit-controls #steering-wheel{width:118px;height:118px}
+main#cockpit>#cockpit-controls .pedal-track{height:112px;width:56px}
+@media(max-width:760px){
+  main#cockpit>#cockpit-controls{grid-template-columns:1fr;justify-items:center;padding:10px}
+  main#cockpit>#cockpit-controls .wheel-wrap,main#cockpit>#cockpit-controls .pedals{justify-self:center}
+  main#cockpit>#cockpit-controls #steering-wheel{width:104px;height:104px}
+  main#cockpit>#cockpit-controls .pedal-track{height:92px}
+}
+

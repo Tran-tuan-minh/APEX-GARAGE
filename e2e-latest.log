@@ -1,0 +1,110 @@
+Test server: http://127.0.0.1:5199
+chromium.launch() fail, thu channel chrome: browserType.launch: Executable doesn't exist at C:\Users\trant\AppData\Local\ms-playwright\chromium_headless_shell-1200\chrome-headless-shell-win64\chrome-headless-shell.exe
+╔═════════════════════════════════════════════════════════════════════════╗
+║ Looks like Playwright Test or Playwright was just installed or updated. ║
+║ Please run the following command to download new browsers:              ║
+║                                                                         ║
+║     npx playwright install                                              ║
+║                                                                         ║
+║ <3 Playwright Team                                                      ║
+╚═════════════════════════════════════════════════════════════════════════╝
+
+===== desktop (1440x900) =====
+PASS  desktop: trang tai, khong overflow ngang  -- overflowX=0px
+  step: tuning setup
+PASS  desktop: Tuning - Boost slider doi gia tri  -- boostVal="1.8 Bar"
+  step: click ignition
+PASS  desktop: Ignition Mute/Unmute toggle  -- on=true off=false on2=true
+  step: sound widget
+PASS  desktop: widget SOUND o goc tren-phai man hinh  -- x=927 y=10 vpW=1440
+PASS  desktop: nut SOUND dang doc lap voi Ignition (pressed tu ban dau)  -- pressed=false box=true
+PASS  desktop: widget ENGINE & TURBO SOUND co 5 preset JDM  -- count=5
+PASS  desktop: nut MUTE tat tieng dong co  -- pressed=true
+PASS  desktop: nut UNMUTE bat lai tieng  -- pressed=false
+PASS  desktop: chon preset RB26DETT (GT-R) active  -- value=r34
+  step: garage & maps
+PASS  desktop: co 6 the xe garage + 4 the boi canh  -- cars=6 scenes=4
+PASS  desktop: mo Garage drawer truoc khi chon xe/boi canh
+PASS  desktop: click the RX-7 -> Dang lai (Active) + tieu de buong lai dung thong so  -- active=true badge=true name="Mazda RX-7 FD3S Spirit R" spec="276 HP · Redline 9,000 RPM · Boost toi da 1.4 bar"
+PASS  desktop: click the AE86 -> Boost 0 bar (NA) tren tieu de  -- spec="130 HP · Redline 7,800 RPM · Boost 0 bar (NA)"
+PASS  desktop: click the Fuji -> doi boi canh toan trang (cross-fade)  -- scene=fuji visible=["url(\"assets/fuji.jpg\")"]
+PASS  desktop: ve boi canh Garage mac dinh  -- scene=garage
+PASS  desktop: nut mep duoi thu gon thanh JDM Garage & Maps  -- collapsed=true expanded=false
+PASS  desktop: nut mep duoi mo lai thanh JDM Garage & Maps  -- collapsed=false
+  step: click supra
+PASS  desktop: giu W 3s - Boost tang > 0.35 bar  -- peak=0.8bar speed=108km/h rpm=7039
+PASS  desktop: giu W 3s - toc do tang > 15 km/h  -- speeds=86,90,94,98,102,105,108,111,114,117,120,123
+PASS  desktop: thanh Boost hien thi  -- width=68.2%
+PASS  desktop: nha W - Boost xa giam (discharge)  -- peak=0.8bar seqPeak=0.8bar decayedTo=-0.37 seq=0.01,-0.22,-0.37
+PASS  desktop: FPS render (2s idle) >= 40  -- fps=60
+  step: click f1
+PASS  desktop: F1 - DRS light ton tai
+PASS  desktop: F1 - Shift Lights co den sang  -- lit=13/15 speed=235km/h gear=6
+PASS  desktop: F1 - bieu do Telemetry co du lieu  -- non-empty px=12697
+  step: recorder A/B + compare
+PASS  desktop: REC xong - Slot A/B hien thi quang duong + top speed  -- A="648m · 281km/h" B="592m · 250km/h"
+PASS  desktop: COMPARE tu bat sau khi du 2 luot  -- aria-pressed=true
+PASS  desktop: TIME DELTA badge co gia tri (B vs A @100m)  -- badge="+0.02s SLOWER"
+  step: export csv
+PASS  desktop: nut EXPORT .CSV ton tai canh COMPARE  -- label="EXPORT .CSV"
+PASS  desktop: Export CSV - file apex-telemetry-<xe>.csv + header spec + rows  -- file="apex-telemetry-f1.csv" head="# APEX GARAGE - Advanced Telemetry Report"
+  step: full cockpit
+PASS  desktop: FULL COCKPIT bat - giu RPM/Speed/Telemetry + nut EXIT hien  -- class=true btn="Thoát Cockpit Mode" vis={"telemetry":true,"rpm":true,"speed":true,"exitVisible":true,"exitText":"Thoát Cockpit Mode"}
+PASS  desktop: phim F tat FULL COCKPIT  -- class=false
+PASS  desktop: phim C bat/tat SimHub Cockpit Mode  -- onC=true offC=false
+PASS  desktop: Clear Slots xoa du lieu cu  -- slotA="Chưa ghi"
+  step: click ev
+PASS  desktop: EV - Power kW > 0 khi dap ga  -- power=800kW
+PASS  desktop: cuoi journey - khong vo khung ngang  -- clean
+PASS  desktop: khong loi JS/console
+
+===== mobile (390x844) =====
+PASS  mobile: trang tai, khong overflow ngang  -- overflowX=0px
+  step: tuning setup
+PASS  mobile: Tuning - Boost slider doi gia tri  -- boostVal="1.8 Bar"
+  step: click ignition
+PASS  mobile: Ignition Mute/Unmute toggle  -- on=true off=false on2=true
+  step: sound widget
+PASS  mobile: widget SOUND o goc tren-phai man hinh  -- x=84 y=8 vpW=390
+PASS  mobile: nut SOUND dang doc lap voi Ignition (pressed tu ban dau)  -- pressed=false box=true
+PASS  mobile: widget ENGINE & TURBO SOUND co 5 preset JDM  -- count=5
+PASS  mobile: nut MUTE tat tieng dong co  -- pressed=true
+PASS  mobile: nut UNMUTE bat lai tieng  -- pressed=false
+PASS  mobile: chon preset RB26DETT (GT-R) active  -- value=r34
+  step: garage & maps
+PASS  mobile: co 6 the xe garage + 4 the boi canh  -- cars=6 scenes=4
+PASS  mobile: mo Garage drawer truoc khi chon xe/boi canh
+PASS  mobile: click the RX-7 -> Dang lai (Active) + tieu de buong lai dung thong so  -- active=true badge=true name="Mazda RX-7 FD3S Spirit R" spec="276 HP · Redline 9,000 RPM · Boost toi da 1.4 bar"
+PASS  mobile: click the AE86 -> Boost 0 bar (NA) tren tieu de  -- spec="130 HP · Redline 7,800 RPM · Boost 0 bar (NA)"
+PASS  mobile: click the Fuji -> doi boi canh toan trang (cross-fade)  -- scene=fuji visible=["url(\"assets/fuji.jpg\")"]
+PASS  mobile: ve boi canh Garage mac dinh  -- scene=garage
+PASS  mobile: nut mep duoi thu gon thanh JDM Garage & Maps  -- collapsed=true expanded=false
+PASS  mobile: nut mep duoi mo lai thanh JDM Garage & Maps  -- collapsed=false
+  step: click supra
+PASS  mobile: giu W 3s - Boost tang > 0.35 bar  -- peak=0.8bar speed=110km/h rpm=7090
+PASS  mobile: giu W 3s - toc do tang > 15 km/h  -- speeds=89,92,96,100,103,107,110,113,116,119,123,125
+PASS  mobile: thanh Boost hien thi  -- width=68.2%
+PASS  mobile: nha W - Boost xa giam (discharge)  -- peak=0.8bar seqPeak=0.8bar decayedTo=-0.41 seq=-0.06,-0.27,-0.41
+PASS  mobile: FPS render (2s idle) >= 40  -- fps=60
+  step: click f1
+PASS  mobile: F1 - DRS light ton tai
+PASS  mobile: F1 - Shift Lights co den sang  -- lit=10/15 speed=234km/h gear=6
+PASS  mobile: F1 - bieu do Telemetry co du lieu  -- non-empty px=8743
+  step: recorder A/B + compare
+PASS  mobile: REC xong - Slot A/B hien thi quang duong + top speed  -- A="661m · 284km/h" B="603m · 254km/h"
+PASS  mobile: COMPARE tu bat sau khi du 2 luot  -- aria-pressed=true
+PASS  mobile: TIME DELTA badge co gia tri (B vs A @100m)  -- badge="+0.04s SLOWER"
+  step: export csv
+PASS  mobile: nut EXPORT .CSV ton tai canh COMPARE  -- label="EXPORT .CSV"
+PASS  mobile: Export CSV - file apex-telemetry-<xe>.csv + header spec + rows  -- file="apex-telemetry-f1.csv" head="# APEX GARAGE - Advanced Telemetry Report"
+  step: full cockpit
+PASS  mobile: FULL COCKPIT bat - giu RPM/Speed/Telemetry + nut EXIT hien  -- class=true btn="Thoát Cockpit Mode" vis={"telemetry":true,"rpm":true,"speed":true,"exitVisible":true,"exitText":"Thoát Cockpit Mode"}
+PASS  mobile: phim F tat FULL COCKPIT  -- class=false
+PASS  mobile: phim C bat/tat SimHub Cockpit Mode  -- onC=true offC=false
+PASS  mobile: Clear Slots xoa du lieu cu  -- slotA="Chưa ghi"
+  step: click ev
+PASS  mobile: EV - Power kW > 0 khi dap ga  -- power=800kW
+PASS  mobile: cuoi journey - khong vo khung ngang  -- clean
+PASS  mobile: khong loi JS/console
+
+===== TONG KET: 74/74 PASS, 0 FAIL =====
