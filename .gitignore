@@ -1,6 +1,14 @@
 ﻿node_modules/
 backup-*/
+tests/
 *.bak*
 *.log
+e2e-out.txt
 *.png
 *-probe.cjs
+kbd-*.cjs
+restore-shot.cjs
+balance-check.cjs
+snippet_audio_*.js
+.browser-check.mjs
+.extract-inline.mjs
