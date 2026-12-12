@@ -1,0 +1,6 @@
+﻿node_modules/
+backup-*/
+*.bak*
+*.log
+*.png
+*-probe.cjs
